@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classical Ciphers Lab – Hill &amp; Vigenère</title>
+<meta name="description" content="Interactive Information Security project: Hill Cipher (2x2) and Vigenère Cipher with attacks and countermeasures.">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1c2340;--muted:#5b6485;--p:#4f46e5;--p2:#06b6d4;--warn:#f59e0b;--err:#dc2626;--ok:#059669;--line:#e2e6f3}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:.7rem 1.2rem;background:#12162e;color:#fff;box-shadow:0 2px 10px #0003}
+.brand{color:#fff;font-weight:700;font-size:1.2rem;text-decoration:none}
+nav a{color:#cdd3f5;text-decoration:none;margin-left:1.2rem;padding:.3rem 0;border-bottom:2px solid transparent}
+nav a:hover{color:#fff;border-color:var(--p2)}
+#menuBtn{display:none;background:none;border:0;color:#fff;font-size:1.6rem;cursor:pointer}
+.hero{text-align:center;color:#fff;padding:4.5rem 1.2rem;background:linear-gradient(135deg,#4f46e5,#06b6d4)}
+.hero h1{margin:0 0 .6rem;font-size:clamp(2rem,6vw,3.2rem)}
+.hero p{max-width:680px;margin:0 auto 1.5rem;font-size:1.1rem}
+.cta{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap}
+main{max-width:980px;margin:0 auto;padding:1rem}
+section{padding-top:1.2rem}
+h2{font-size:1.7rem;border-left:6px solid var(--p);padding-left:.7rem;margin:1.5rem 0 1rem}
+h3{margin:.2rem 0 .6rem;color:var(--p)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.3rem;margin-bottom:1rem;box-shadow:0 2px 8px #1c23400d}
+.card.warn{border-left:6px solid var(--warn)}
+.formula,code{font-family:Consolas,monospace;background:#eef0fb;border-radius:6px}
+code{padding:.1rem .35rem}
+.formula{padding:.7rem 1rem;display:block;overflow-x:auto}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.tab{border:1px solid var(--line);background:#fff;padding:.55rem 1rem;border-radius:999px;cursor:pointer;font-weight:600;color:var(--muted)}
+.tab.on{background:var(--p);color:#fff;border-color:var(--p)}
+.pane{display:none}.pane.on{display:block}
+.btn{display:inline-block;background:var(--p);color:#fff;border:0;padding:.65rem 1.3rem;border-radius:10px;font-weight:600;cursor:pointer;text-decoration:none;font-size:1rem;margin:.3rem .3rem .3rem 0}
+.btn:hover{filter:brightness(1.1)}
+.btn.alt{background:var(--p2)}
+.btn.ghost{background:#e8eaf6;color:var(--ink)}
+.hero .btn{background:#fff;color:var(--p)}.hero .btn.alt{background:#0e7490;color:#fff}
+label{display:block;font-weight:600;margin:.8rem 0 .3rem}
+input,textarea{width:100%;padding:.6rem .8rem;border:1px solid #c9cfe6;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,textarea:focus{outline:2px solid var(--p);border-color:var(--p)}
+.matrix{display:grid;grid-template-columns:repeat(2,90px);gap:.5rem;padding:.7rem;border-left:4px solid var(--ink);border-right:4px solid var(--ink);width:max-content;border-radius:6px}
+.matrix input{text-align:center;font-size:1.2rem}
+.row{display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end}.row>div{flex:1;min-width:140px}
+.err{background:#fee2e2;color:var(--err);border-left:5px solid var(--err);padding:.6rem .9rem;border-radius:8px;margin-top:.8rem}
+.out{margin-top:1rem;padding:1rem;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;overflow-x:auto}
+.out.hidden,.hidden{display:none}
+.result{font-family:Consolas,monospace;font-size:1.3rem;font-weight:700;color:var(--ok);word-break:break-all}
+.out table,.tablewrap table{border-collapse:collapse;width:100%;font-size:.92rem}
+.out th,.out td,.tablewrap th,.tablewrap td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+.out th{background:#e0e7ff}
+.tablewrap{overflow-x:auto;background:#fff;border-radius:14px;box-shadow:0 2px 8px #1c23400d}
+.tablewrap th{background:var(--p);color:#fff}.tablewrap td:first-child{font-weight:700}
+.bars{display:flex;align-items:flex-end;gap:3px;height:130px;margin:.8rem 0 1.4rem;padding-top:14px}
+.bar{flex:1;background:var(--p);border-radius:3px 3px 0 0;position:relative;min-height:1px}
+.bar span{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:.7rem}
+.bar.e{background:#cbd5e1}
+footer{text-align:center;padding:1.5rem;color:var(--muted);font-size:.9rem}
+@media(max-width:720px){
+ #menuBtn{display:block}
+ nav{display:none;width:100%;flex-direction:column;padding-top:.5rem}
+ nav.open{display:flex}nav a{margin:0;padding:.6rem 0}
+ .hero{padding:3rem 1rem}
+}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#home">🔐 Cipher Lab</a>
+  <button id="menuBtn" aria-label="Toggle menu">☰</button>
+  <nav id="nav">
+    <a href="#home">Home</a><a href="#hill">Hill Cipher</a><a href="#vig">Vigenère Cipher</a><a href="#compare">Comparison</a><a href="#conclusion">Conclusion</a>
+  </nav>
+</header>
+
+<section id="home" class="hero">
+  <h1>Two Classical Ciphers</h1>
+  <p>An interactive Information Security project: learn, try and break the <b>Hill Cipher (2×2)</b> and the <b>Vigenère Cipher</b>. All letters use A=0, B=1, … Z=25.</p>
+  <div class="cta"><a class="btn" href="#hill">Hill Cipher</a><a class="btn alt" href="#vig">Vigenère Cipher</a></div>
+</section>
+
+<main>
+<!-- ================= HILL ================= -->
+<section id="hill" class="cipher" data-cipher="hill">
+  <h2>1. Hill Cipher (2×2 Matrix)</h2>
+  <div class="tabs">
+    <button class="tab on" data-tab="hill-learn">Learn</button>
+    <button class="tab" data-tab="hill-tool">Try It</button>
+    <button class="tab" data-tab="hill-attack">Attacks</button>
+    <button class="tab" data-tab="hill-defend">Defence &amp; Uses</button>
+  </div>
+
+  <div class="pane on" id="hill-learn">
+    <div class="card"><h3>Introduction and History</h3>
+      <p>The Hill Cipher was invented by mathematician <b>Lester S. Hill</b> in 1929. It was the first cipher that could work on more than one letter at once (a <i>polygraphic</i> cipher). With a 2×2 key, two plaintext letters are turned into two ciphertext letters using matrix multiplication. Because each ciphertext letter depends on two plaintext letters, simple single-letter frequency counting becomes harder.</p></div>
+    <div class="card"><h3>Working Algorithm</h3>
+      <ol>
+        <li>Choose a 2×2 key matrix <code>K = [[a, b],[c, d]]</code> with numbers 0–25.</li>
+        <li>Check that <code>det = (ad − bc) mod 26</code> has <code>gcd(det, 26) = 1</code>. If not, the key cannot be used for decryption.</li>
+        <li>Convert the text to numbers (A=0 … Z=25), remove spaces and symbols, and add <b>X</b> at the end if the length is odd.</li>
+        <li>Split into pairs. Each pair is a column vector <code>P = [p1, p2]ᵀ</code>.</li>
+        <li>Multiply and reduce modulo 26 to get the ciphertext pair.</li>
+      </ol></div>
+    <div class="card"><h3>Encryption (2×2)</h3>
+      <p class="formula">C = K · P (mod 26)<br>c1 = (a·p1 + b·p2) mod 26<br>c2 = (c·p1 + d·p2) mod 26</p>
+      <p><b>Example:</b> K = [[3,3],[2,5]], plaintext “HI” = [7, 8]. c1 = (3·7 + 3·8) mod 26 = 45 mod 26 = 19 → T. c2 = (2·7 + 5·8) mod 26 = 54 mod 26 = 2 → C. So HI → <b>TC</b>.</p></div>
+    <div class="card"><h3>Decryption (Inverse Matrix mod 26)</h3>
+      <p class="formula">det = (a·d − b·c) mod 26<br>det⁻¹ = number x where (det · x) mod 26 = 1<br>K⁻¹ = det⁻¹ · [[d, −b],[−c, a]] (mod 26)<br>P = K⁻¹ · C (mod 26)</p>
+      <p>For K = [[3,3],[2,5]]: det = 15 − 6 = 9. 9 × 3 = 27 ≡ 1, so det⁻¹ = 3. K⁻¹ = 3·[[5,−3],[−2,3]] = [[15,17],[20,9]] (mod 26).</p></div>
+    <div class="card warn"><h3>Limitations and Drawbacks</h3>
+      <ul><li>It is <b>linear</b>: with a few known plaintext/ciphertext pairs the key can be solved by algebra.</li>
+      <li>A 2×2 key has only <b>157,248</b> valid keys, which is tiny for a computer.</li>
+      <li>Not every matrix is a valid key (det must be coprime with 26).</li>
+      <li>Padding with X changes the message length; digraph frequencies still leak patterns.</li>
+      <li>The same plaintext pair always gives the same ciphertext pair.</li></ul></div>
+  </div>
+
+  <div class="pane" id="hill-tool">
+    <div class="card"><h3>Hill Cipher Tool</h3>
+      <p>Key matrix (whole numbers; negatives are reduced mod 26). Default key is valid.</p>
+      <div class="matrix"><input id="ha" type="number" value="3" aria-label="a"><input id="hb" type="number" value="3" aria-label="b"><input id="hc" type="number" value="2" aria-label="c"><input id="hd" type="number" value="5" aria-label="d"></div>
+      <label for="htext">Text (plaintext to encrypt, or ciphertext to decrypt)</label>
+      <textarea id="htext" rows="3" placeholder="Example: HELP ME">HELP ME</textarea>
+      <div class="row"><button class="btn" id="hEnc">Encrypt</button><button class="btn alt" id="hDec">Decrypt</button><button class="btn ghost" id="hClr">Clear</button></div>
+      <div id="hErr"></div>
+      <div id="hOut" class="out hidden"></div>
+    </div>
+  </div>
+
+  <div class="pane" id="hill-attack">
+    <div class="card"><h3>Attack 1 – Brute Force</h3>
+      <p>All 26⁴ = 456,976 matrices exist, and <b>157,248</b> of them are invertible. A computer tries them all instantly. To know when to stop, the attacker looks for readable text, for example a word he expects (a “crib”).</p>
+      <label for="hbText">Ciphertext (letters, even length)</label><input id="hbText" value="HIATWS">
+      <label for="hbCrib">Word expected in plaintext</label><input id="hbCrib" value="HELP">
+      <button class="btn" id="hBrute">Run Brute Force</button><div id="hbOut" class="out hidden"></div></div>
+    <div class="card"><h3>Attack 2 – Frequency Analysis</h3>
+      <p>Single letters are hidden better than in Caesar, but <b>digraphs</b> (letter pairs) still leak: TH and HE are the most common English pairs. If the attacker guesses that the two most common ciphertext pairs are TH and HE, he can build equations for the key.</p>
+      <label for="hfText">Ciphertext</label><textarea id="hfText" rows="2">HIATWS</textarea>
+      <button class="btn" id="hFreq">Analyse Frequencies</button><div id="hfOut" class="out hidden"></div></div>
+    <div class="card"><h3>Attack 3 – Known Plaintext Attack</h3>
+      <p>If the attacker knows two plaintext pairs and their ciphertext pairs, then <code>C = K·P</code> gives <code>K = C·P⁻¹ (mod 26)</code>. Enter 4 plaintext letters and the matching 4 ciphertext letters (two pairs).</p>
+      <div class="row"><div><label for="hkP">Plaintext (4 letters)</label><input id="hkP" maxlength="4" value="HELP"></div><div><label for="hkC">Ciphertext (4 letters)</label><input id="hkC" maxlength="4" value="HIAT"></div></div>
+      <button class="btn" id="hKnown">Recover Key</button><div id="hkOut" class="out hidden"></div></div>
+  </div>
+
+  <div class="pane" id="hill-defend">
+    <div class="card"><h3>Countermeasures</h3>
+      <ul><li>Use a much larger matrix (e.g. 10×10) so brute force and digraph attacks become impractical.</li>
+      <li>Never reuse a key and never let attackers collect plaintext/ciphertext pairs.</li>
+      <li>Add a non-linear step (S-boxes) or combine with other ciphers, as modern ciphers like AES do.</li>
+      <li>Today, use modern standard algorithms (AES) instead of Hill for real data.</li></ul></div>
+    <div class="card"><h3>Real-life and Educational Applications</h3>
+      <ul><li>Teaching matrix algebra, modular arithmetic and linear algebra in cryptography courses.</li>
+      <li>Explaining the idea of <b>diffusion</b> (one plaintext letter affects several ciphertext letters), used in modern block ciphers.</li>
+      <li>Historic use: Hill built a mechanical device in 1929 and the cipher was an early step to mathematical cryptography.</li>
+      <li>CTF challenges and exam practice for cryptanalysis.</li></ul></div>
+  </div>
+</section>
+
+<!-- ================= VIGENERE ================= -->
+<section id="vig" class="cipher" data-cipher="vig">
+  <h2>2. Vigenère Cipher</h2>
+  <div class="tabs">
+    <button class="tab on" data-tab="vig-learn">Learn</button>
+    <button class="tab" data-tab="vig-tool">Try It</button>
+    <button class="tab" data-tab="vig-attack">Attacks</button>
+    <button class="tab" data-tab="vig-defend">Defence &amp; Uses</button>
+  </div>
+
+  <div class="pane on" id="vig-learn">
+    <div class="card"><h3>Introduction and History</h3>
+      <p>The Vigenère Cipher is a <b>polyalphabetic</b> cipher. It was described by Giovan Battista Bellaso in 1553 and later wrongly credited to Blaise de Vigenère. It was called “le chiffre indéchiffrable” (the unbreakable cipher) for about 300 years, until Friedrich Kasiski published a general attack in 1863 (Charles Babbage had found it earlier in secret).</p></div>
+    <div class="card"><h3>Working Algorithm</h3>
+      <ol><li>Choose a keyword of letters, for example <code>KEY</code>.</li>
+      <li>Repeat the keyword so it is as long as the message.</li>
+      <li>Convert letters to numbers (A=0 … Z=25).</li>
+      <li>Add each plaintext number to the matching key number (mod 26) to encrypt, or subtract to decrypt.</li></ol></div>
+    <div class="card"><h3>Encryption and Decryption</h3>
+      <p class="formula">Encrypt: Cᵢ = (Pᵢ + Kᵢ) mod 26<br>Decrypt: Pᵢ = (Cᵢ − Kᵢ + 26) mod 26</p>
+      <p><b>Example:</b> plaintext ATTACK, key KEY → K E Y K E Y. A(0)+K(10)=10→K, T(19)+E(4)=23→X, T(19)+Y(24)=43 mod 26=17→R, A+K→K, C(2)+E(4)=6→G, K(10)+Y(24)=34 mod 26=8→I. Ciphertext: <b>KXRKGI</b>.</p></div>
+    <div class="card warn"><h3>Limitations and Drawbacks</h3>
+      <ul><li>The key repeats, so every n-th letter uses the same Caesar shift (n = key length).</li>
+      <li>Repeated words at distances that are multiples of the key length give repeated ciphertext (Kasiski).</li>
+      <li>Short keys can be brute forced; each column is a simple Caesar cipher.</li>
+      <li>Spaces and punctuation are not hidden unless removed first.</li></ul></div>
+  </div>
+
+  <div class="pane" id="vig-tool">
+    <div class="card"><h3>Vigenère Cipher Tool</h3>
+      <label for="vtext">Text (plaintext or ciphertext)</label>
+      <textarea id="vtext" rows="3">ATTACK AT DAWN</textarea>
+      <label for="vkey">Keyword (letters only)</label><input id="vkey" value="LEMON">
+      <div class="row"><button class="btn" id="vEnc">Encrypt</button><button class="btn alt" id="vDec">Decrypt</button><button class="btn ghost" id="vClr">Clear</button></div>
+      <div id="vErr"></div>
+      <div id="vOut" class="out hidden"></div></div>
+  </div>
+
+  <div class="pane" id="vig-attack">
+    <div class="card"><h3>Attack 1 – Brute Force</h3>
+      <p>A key of length n has 26ⁿ possibilities: 26, 676, 17,576 … a short key falls quickly. This demo tries <b>all keys up to length 4</b> (475,254 keys) and shows those whose decryption contains your expected word.</p>
+      <label for="vbText">Ciphertext</label><input id="vbText" value="KXRKGIKXBKAL">
+      <label for="vbCrib">Word expected in plaintext</label><input id="vbCrib" value="ATTACK">
+      <button class="btn" id="vBrute">Run Brute Force</button><div id="vbOut" class="out hidden"></div></div>
+    <div class="card"><h3>Attack 2 – Frequency Analysis and Kasiski Examination</h3>
+      <p><b>Kasiski:</b> find repeated groups of letters; the distances between them are multiples of the key length. <b>Index of Coincidence (IC):</b> for the right key length each column looks like English (IC ≈ 0.065). Then every column is solved as a Caesar cipher by frequency analysis. Longer ciphertext gives better results (about 100+ letters).</p>
+      <label for="vfText">Ciphertext</label><textarea id="vfText" rows="4" placeholder="Paste a longer Vigenère ciphertext…"></textarea>
+      <button class="btn" id="vSample">Load Sample</button> <button class="btn" id="vFreq">Analyse and Break</button><div id="vfOut" class="out hidden"></div></div>
+    <div class="card"><h3>Attack 3 – Known Plaintext Attack</h3>
+      <p>If plaintext and ciphertext are known, then <code>Kᵢ = (Cᵢ − Pᵢ) mod 26</code> reveals the keystream directly. The repeating part is the key.</p>
+      <label for="vkP">Known plaintext</label><input id="vkP" value="ATTACKATDAWN">
+      <label for="vkC">Matching ciphertext</label><input id="vkC" value="LXFOPVEFRNHR">
+      <button class="btn" id="vKnown">Recover Key</button><div id="vkOut" class="out hidden"></div></div>
+  </div>
+
+  <div class="pane" id="vig-defend">
+    <div class="card"><h3>Countermeasures</h3>
+      <ul><li>Use a key as long as the message and random, never reused (this is the <b>one-time pad</b>, which is provably unbreakable).</li>
+      <li>Use a long, non-repeating key such as an autokey (the message itself continues the key).</li>
+      <li>Remove spaces and punctuation so word patterns are not visible.</li>
+      <li>Use modern ciphers (AES) with secure key exchange for real security.</li></ul></div>
+    <div class="card"><h3>Real-life and Educational Applications</h3>
+      <ul><li>Used in diplomacy and the American Civil War (Confederate cipher disks) for centuries.</li>
+      <li>Teaching polyalphabetic substitution, modular arithmetic, IC and Kasiski analysis.</li>
+      <li>Basis for understanding stream ciphers and one-time pads.</li>
+      <li>Puzzle games, escape rooms and CTF competitions.</li></ul></div>
+  </div>
+</section>
+
+<!-- ================= COMPARISON ================= -->
+<section id="compare">
+  <h2>3. Comparison: Hill vs Vigenère</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Feature</th><th>Hill Cipher (2×2)</th><th>Vigenère Cipher</th></tr></thead>
+    <tbody>
+      <tr><td>Encryption method</td><td>Matrix multiplication on blocks of 2 letters (polygraphic)</td><td>Adds repeating keyword letters to plaintext letters (polyalphabetic)</td></tr>
+      <tr><td>Key structure</td><td>2×2 invertible matrix (4 numbers); det must be coprime with 26</td><td>A word of any length; any letters allowed</td></tr>
+      <tr><td>Security</td><td>Weak: linear, 157,248 keys, broken by known plaintext</td><td>Weak: broken by Kasiski, IC and frequency analysis</td></tr>
+      <tr><td>Advantages</td><td>Hides single-letter frequencies; introduces diffusion; nice maths</td><td>Easy to use by hand; key is easy to remember; many keys for long words</td></tr>
+      <tr><td>Disadvantages</td><td>Key must be invertible; padding needed; easy algebraic attack</td><td>Repeating key leaks key length; letter-by-letter structure</td></tr>
+    </tbody></table></div>
+</section>
+
+<section id="conclusion">
+  <h2>4. Conclusion</h2>
+  <div class="card"><p>The Hill Cipher and the Vigenère Cipher are important steps in the history of cryptography. Vigenère showed how using many alphabets can hide letter frequencies, and Hill showed how mathematics (matrices and modular arithmetic) can be used to encrypt blocks of letters. Both are easy to understand but <b>not secure</b> today: Hill is broken by known plaintext attacks and Vigenère by Kasiski and frequency analysis.</p>
+  <p>Studying them teaches key ideas used in modern ciphers: key space, diffusion, confusion, why keys must not repeat, and how cryptanalysis works. Real systems should always use tested modern algorithms such as AES.</p></div>
+</section>
+</main>
+<footer>Information Security Project · Hill &amp; Vigenère Ciphers · HTML, CSS, JavaScript</footer>
+<script>
+"use strict";
+/* ===== Helpers (A=0 ... Z=25) ===== */
+const $ = id => document.getElementById(id);
+const mod = (n, m = 26) => ((n % m) + m) % m;
+const clean = s => s.toUpperCase().replace(/[^A-Z]/g, "");
+const L2N = ch => ch.charCodeAt(0) - 65;
+const N2L = n => String.fromCharCode(65 + mod(n));
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+const modInv = d => { for (let i = 1; i < 26; i++) if (mod(d * i) === 1) return i; return null; };
+const showErr = (id, m) => { $(id).innerHTML = m ? `<div class="err">⚠ ${m}</div>` : ""; };
+const show = (id, html) => { const e = $(id); e.innerHTML = html; e.classList.remove("hidden"); };
+const hide = id => $(id).classList.add("hidden");
+const ENG = [8.17,1.49,2.78,4.25,12.7,2.23,2.02,6.09,6.97,0.15,0.77,4.03,2.41,6.75,7.51,1.93,0.1,5.99,6.33,9.06,2.76,0.98,2.36,0.15,1.97,0.07];
+
+function chart(text) {
+  const c = Array(26).fill(0); for (const ch of text) c[L2N(ch)]++;
+  const tot = text.length || 1, max = Math.max(...c, 1);
+  return `<p><b>Ciphertext letter frequency</b> (%) – compare with English (E, T, A, O are common):</p><div class="bars">` +
+    c.map((v, i) => `<div class="bar" style="height:${v / max * 100}%" title="${N2L(i)}: ${(v / tot * 100).toFixed(1)}%"><span>${N2L(i)}</span></div>`).join("") + `</div>`;
+}
+
+/* ===== Navigation ===== */
+$("menuBtn").onclick = () => $("nav").classList.toggle("open");
+document.querySelectorAll("nav a").forEach(a => a.onclick = () => $("nav").classList.remove("open"));
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+  const sec = t.closest(".cipher");
+  sec.querySelectorAll(".tab").forEach(x => x.classList.remove("on"));
+  sec.querySelectorAll(".pane").forEach(x => x.classList.remove("on"));
+  t.classList.add("on"); $(t.dataset.tab).classList.add("on");
+});
+
+/* ===== HILL CIPHER ===== */
+function hillKey() {
+  const raw = ["ha", "hb", "hc", "hd"].map(i => $(i).value.trim());
+  if (raw.some(v => !/^-?\d+$/.test(v))) throw "Key matrix: enter a whole number in all four boxes.";
+  const [a, b, c, d] = raw.map(v => mod(parseInt(v, 10)));
+  const det = mod(a * d - b * c), g = gcd(det, 26);
+  if (g !== 1) throw `Invalid key: det = (${a}·${d} − ${b}·${c}) mod 26 = ${det}, and gcd(${det}, 26) = ${g}, not 1. No inverse exists, so decryption would be impossible. Choose another matrix.`;
+  const di = modInv(det);
+  return { a, b, c, d, det, di, inv: [mod(di * d), mod(-di * b), mod(-di * c), mod(di * a)] };
+}
+
+function hillRun(mode) {
+  showErr("hErr", ""); hide("hOut");
+  try {
+    const k = hillKey();
+    const raw = $("htext").value;
+    let t = clean(raw);
+    if (!t) throw "Please enter some text. At least one letter A–Z is required.";
+    const notes = [];
+    if (t.length !== raw.replace(/\s/g, "").length) notes.push("Spaces, digits and symbols were removed.");
+    if (t.length % 2) {
+      if (mode === "dec") throw "Ciphertext must have an even number of letters (pairs of 2).";
+      t += "X"; notes.push("Odd length: padded with X.");
+    }
+    const [m1, m2, m3, m4] = mode === "enc" ? [k.a, k.b, k.c, k.d] : k.inv;
+    let res = "", rows = "";
+    for (let i = 0; i < t.length; i += 2) {
+      const p1 = L2N(t[i]), p2 = L2N(t[i + 1]);
+      const r1 = mod(m1 * p1 + m2 * p2), r2 = mod(m3 * p1 + m4 * p2);
+      res += N2L(r1) + N2L(r2);
+      rows += `<tr><td>${t[i]}${t[i + 1]}</td><td>[${p1}, ${p2}]</td><td>(${m1}·${p1} + ${m2}·${p2}) = ${m1 * p1 + m2 * p2} mod 26 = ${r1}<br>(${m3}·${p1} + ${m4}·${p2}) = ${m3 * p1 + m4 * p2} mod 26 = ${r2}</td><td>[${r1}, ${r2}] → <b>${N2L(r1)}${N2L(r2)}</b></td></tr>`;
+    }
+    show("hOut", `<h3>${mode === "enc" ? "Ciphertext" : "Plaintext"}</h3><div class="result">${res}</div>${notes.map(n => `<p>ℹ ${n}</p>`).join("")}
+      <h3>Key calculations</h3>
+      <p>K = [[${k.a}, ${k.b}], [${k.c}, ${k.d}]]<br>det = (${k.a}·${k.d} − ${k.b}·${k.c}) mod 26 = ${k.det}; gcd(${k.det}, 26) = 1 ✔<br>
+      det⁻¹: ${k.det} × ${k.di} = ${k.det * k.di} ≡ 1 (mod 26), so det⁻¹ = ${k.di}<br>
+      K⁻¹ = ${k.di} · [[${k.d}, −${k.b}], [−${k.c}, ${k.a}]] mod 26 = [[${k.inv[0]}, ${k.inv[1]}], [${k.inv[2]}, ${k.inv[3]}]]</p>
+      <h3>Step-by-step (using ${mode === "enc" ? "K" : "K⁻¹"})</h3>
+      <table><tr><th>Pair</th><th>Numbers</th><th>Calculation</th><th>Result</th></tr>${rows}</table>`);
+  } catch (e) { showErr("hErr", e); }
+}
+$("hEnc").onclick = () => hillRun("enc");
+$("hDec").onclick = () => hillRun("dec");
+$("hClr").onclick = () => { $("htext").value = ""; showErr("hErr", ""); hide("hOut"); };
+
+function hillDecWith(t, m) {
+  let r = "";
+  for (let i = 0; i < t.length; i += 2) {
+    const p = L2N(t[i]), q = L2N(t[i + 1]);
+    r += N2L(m[0] * p + m[1] * q) + N2L(m[2] * p + m[3] * q);
+  }
+  return r;
+}
+
+$("hBrute").onclick = () => {
+  hide("hbOut");
+  const t = clean($("hbText").value), crib = clean($("hbCrib").value);
+  if (!t || t.length % 2) return show("hbOut", `<div class="err">⚠ Enter ciphertext letters with an even length.</div>`);
+  if (!crib) return show("hbOut", `<div class="err">⚠ Enter a word you expect in the plaintext.</div>`);
+  let valid = 0, found = [];
+  for (let a = 0; a < 26; a++) for (let b = 0; b < 26; b++) for (let c = 0; c < 26; c++) for (let d = 0; d < 26; d++) {
+    const det = mod(a * d - b * c); if (gcd(det, 26) !== 1) continue;
+    valid++;
+    const di = modInv(det), m = [mod(di * d), mod(-di * b), mod(-di * c), mod(di * a)];
+    const p = hillDecWith(t, m);
+    if (p.includes(crib) && found.length < 12) found.push(`<tr><td>[[${a},${b}],[${c},${d}]]</td><td>${p}</td></tr>`);
+  }
+  show("hbOut", `<p>Checked <b>${valid.toLocaleString()}</b> valid keys (of 456,976 matrices). Showing up to 12 keys whose output contains “${crib}”:</p>
+    <table><tr><th>Key (the encryption matrix)</th><th>Decrypted text</th></tr>${found.join("") || "<tr><td colspan=2>No match.</td></tr>"}</table>
+    <p>Many keys give the crib by chance with short text; longer ciphertext leaves only the true key.</p>`);
+};
+
+$("hFreq").onclick = () => {
+  hide("hfOut");
+  const t = clean($("hfText").value);
+  if (t.length < 2) return show("hfOut", `<div class="err">⚠ Enter at least 2 ciphertext letters.</div>`);
+  const d = {}; for (let i = 0; i + 1 < t.length; i += 2) { const g = t[i] + t[i + 1]; d[g] = (d[g] || 0) + 1; }
+  const top = Object.entries(d).sort((x, y) => y[1] - x[1]).slice(0, 5);
+  show("hfOut", chart(t) + `<p><b>Most common ciphertext digraphs:</b></p><table><tr><th>Pair</th><th>Count</th></tr>${top.map(e => `<tr><td>${e[0]}</td><td>${e[1]}</td></tr>`).join("")}</table>
+    <p>Idea: guess that the top pairs are TH and HE (most common in English), then solve <code>K = C·P⁻¹</code>. This works best with long ciphertext.</p>`);
+};
+
+$("hKnown").onclick = () => {
+  hide("hkOut");
+  const p = clean($("hkP").value), c = clean($("hkC").value);
+  if (p.length !== 4 || c.length !== 4) return show("hkOut", `<div class="err">⚠ Enter exactly 4 plaintext letters and 4 ciphertext letters.</div>`);
+  const [p1, p2, p3, p4] = [...p].map(L2N), [c1, c2, c3, c4] = [...c].map(L2N);
+  const dp = mod(p1 * p4 - p3 * p2);
+  if (gcd(dp, 26) !== 1) return show("hkOut", `<div class="err">⚠ The plaintext matrix has det = ${dp} (not coprime with 26), so it cannot be inverted. Use different plaintext pairs.</div>`);
+  const di = modInv(dp), pi = [mod(di * p4), mod(-di * p3), mod(-di * p2), mod(di * p1)];
+  const K = [mod(c1 * pi[0] + c3 * pi[2]), mod(c1 * pi[1] + c3 * pi[3]), mod(c2 * pi[0] + c4 * pi[2]), mod(c2 * pi[1] + c4 * pi[3])];
+  const kd = mod(K[0] * K[3] - K[1] * K[2]);
+  const ok = gcd(kd, 26) === 1;
+  show("hkOut", `<p>P = [[${p1},${p3}],[${p2},${p4}]], C = [[${c1},${c3}],[${c2},${c4}]]<br>det(P) = ${dp}, det(P)⁻¹ = ${di}, P⁻¹ = [[${pi[0]},${pi[1]}],[${pi[2]},${pi[3]}]]</p>
+    <p><b>K = C · P⁻¹ mod 26 = [[${K[0]}, ${K[1]}], [${K[2]}, ${K[3]}]]</b></p>
+    ${ok ? "<p>✔ Recovered key is valid. Type it into the tool tab to confirm.</p>" : "<p>⚠ This matrix is not invertible, so these letters are not from a valid Hill ciphertext.</p>"}`);
+};
+
+/* ===== VIGENERE CIPHER ===== */
+function vigCrypt(text, key, mode) {
+  let j = 0, out = "";
+  for (const ch of text) {
+    if (/[A-Z]/.test(ch)) { out += N2L(L2N(ch) + (mode === "enc" ? 1 : -1) * L2N(key[j % key.length])); j++; }
+    else out += ch;
+  }
+  return out;
+}
+
+function vigRun(mode) {
+  showErr("vErr", ""); hide("vOut");
+  const text = $("vtext").value.toUpperCase(), key = $("vkey").value.trim().toUpperCase();
+  if (!/[A-Z]/.test(text)) return showErr("vErr", "Please enter some text containing at least one letter A–Z.");
+  if (!key) return showErr("vErr", "Please enter a keyword.");
+  if (!/^[A-Z]+$/.test(key)) return showErr("vErr", "The keyword must contain letters A–Z only (no spaces, digits or symbols).");
+  const res = vigCrypt(text, key, mode);
+  let j = 0, rows = "";
+  const letters = [...text].filter(c => /[A-Z]/.test(c)).length;
+  for (const ch of text) {
+    if (!/[A-Z]/.test(ch)) continue;
+    if (j >= 60) break;
+    const k = key[j % key.length], p = L2N(ch), kn = L2N(k);
+    const raw = mode === "enc" ? p + kn : p - kn, r = mod(raw);
+    rows += `<tr><td>${j + 1}</td><td>${ch} (${p})</td><td>${k} (${kn})</td><td>${mode === "enc" ? `${p} + ${kn} = ${raw}` : `${p} − ${kn} = ${raw}`} → mod 26 = ${r}</td><td><b>${N2L(r)}</b></td></tr>`;
+    j++;
+  }
+  show("vOut", `<h3>${mode === "enc" ? "Ciphertext" : "Plaintext"}</h3><div class="result">${res}</div>
+    <p>Key repeats as: <code>${[...Array(Math.min(letters, 30))].map((_, i) => key[i % key.length]).join("")}</code> (spaces/symbols are kept and skip the key)</p>
+    <h3>Step-by-step</h3><table><tr><th>#</th><th>Input letter</th><th>Key letter</th><th>Calculation</th><th>Output</th></tr>${rows}</table>
+    ${letters > 60 ? "<p>Only the first 60 letters are shown in the table.</p>" : ""}`);
+}
+$("vEnc").onclick = () => vigRun("enc");
+$("vDec").onclick = () => vigRun("dec");
+$("vClr").onclick = () => { $("vtext").value = ""; showErr("vErr", ""); hide("vOut"); };
+
+$("vBrute").onclick = () => {
+  hide("vbOut");
+  const t = clean($("vbText").value), crib = clean($("vbCrib").value);
+  if (!t) return show("vbOut", `<div class="err">⚠ Enter ciphertext letters.</div>`);
+  if (!crib) return show("vbOut", `<div class="err">⚠ Enter a word you expect in the plaintext.</div>`);
+  let tried = 0; const found = [];
+  const nums = [...t].map(L2N);
+  (function rec(key, max) {
+    if (key.length) {
+      tried++;
+      const p = nums.map((n, i) => N2L(n - key[i % key.length])).join("");
+      if (p.includes(crib) && found.length < 12) found.push(`<tr><td>${key.map(N2L).join("")}</td><td>${p}</td></tr>`);
+    }
+    if (key.length < max) for (let i = 0; i < 26; i++) rec([...key, i], max);
+  })([], 4);
+  show("vbOut", `<p>Tried <b>${tried.toLocaleString()}</b> keys (length 1–4). Matches for “${crib}”:</p>
+    <table><tr><th>Key</th><th>Decrypted text</th></tr>${found.join("") || "<tr><td colspan=2>No match.</td></tr>"}</table>`);
+};
+
+const SAMPLE = "Cryptography is the practice of securing information so that only the intended people can read it. In the past soldiers and diplomats used simple ciphers to hide their messages from enemies. Over time people learned that a cipher with a short repeating key leaks its structure, and mathematicians developed methods to break such systems by studying the patterns of letters that remain in the secret text.";
+$("vSample").onclick = () => { $("vfText").value = vigCrypt(clean(SAMPLE), "CIPHER", "enc"); };
+
+$("vFreq").onclick = () => {
+  hide("vfOut");
+  const t = clean($("vfText").value);
+  if (t.length < 40) return show("vfOut", `<div class="err">⚠ Enter at least 40 ciphertext letters (use “Load Sample” for a demo).</div>`);
+  // Kasiski
+  const pos = {}; for (let i = 0; i + 3 <= t.length; i++) (pos[t.substr(i, 3)] ||= []).push(i);
+  const fac = Array(21).fill(0); const reps = [];
+  for (const [g, ps] of Object.entries(pos)) if (ps.length > 1) {
+    const ds = []; for (let i = 1; i < ps.length; i++) ds.push(ps[i] - ps[i - 1]);
+    reps.push(`${g}: distances ${ds.join(", ")}`);
+    ds.forEach(d => { for (let f = 2; f <= 20; f++) if (d % f === 0) fac[f]++; });
+  }
+  // IC per key length
+  const ics = [];
+  for (let len = 1; len <= 12; len++) {
+    let sum = 0;
+    for (let s = 0; s < len; s++) {
+      const col = []; for (let i = s; i < t.length; i += len) col.push(t[i]);
+      const c = Array(26).fill(0); col.forEach(x => c[L2N(x)]++);
+      const n = col.length; sum += n > 1 ? c.reduce((a, v) => a + v * (v - 1), 0) / (n * (n - 1)) : 0;
+    }
+    ics.push(sum / len);
+  }
+  const best = Math.max(...ics);
+  const guess = ics.findIndex(v => v >= best * 0.92) + 1;
+  // Solve columns by chi-squared
+  let key = "";
+  for (let s = 0; s < guess; s++) {
+    const col = []; for (let i = s; i < t.length; i += guess) col.push(L2N(t[i]));
+    let bs = 0, bc = Infinity;
+    for (let sh = 0; sh < 26; sh++) {
+      const c = Array(26).fill(0); col.forEach(n => c[mod(n - sh)]++);
+      const chi = c.reduce((a, v, i) => a + (v - col.length * ENG[i] / 100) ** 2 / (col.length * ENG[i] / 100), 0);
+      if (chi < bc) { bc = chi; bs = sh; }
+    }
+    key += N2L(bs);
+  }
+  const plain = vigCrypt(t, key, "dec");
+  const facRows = fac.map((v, f) => v ? `${f}: ${v}` : "").filter(Boolean).join(" &nbsp; ");
+  show("vfOut", `<h3>Kasiski examination</h3><p>Repeated trigrams: ${reps.slice(0, 8).join(" | ") || "none found"}</p><p>Factor counts of distances: ${facRows || "none"}</p>
+    <h3>Index of Coincidence by key length (English ≈ 0.065)</h3>
+    <table><tr>${ics.map((_, i) => `<th>${i + 1}</th>`).join("")}</tr><tr>${ics.map(v => `<td>${v.toFixed(3)}</td>`).join("")}</tr></table>
+    <h3>Result</h3><p>Estimated key length: <b>${guess}</b><br>Recovered key (frequency analysis per column): <b class="result">${key}</b></p>
+    <p>Decrypted text:</p><div class="result" style="font-size:1rem">${plain}</div>${chart(t)}
+    <p>If the text looks wrong, the ciphertext may be too short; try a longer one.</p>`);
+};
+
+$("vKnown").onclick = () => {
+  hide("vkOut");
+  const p = clean($("vkP").value), c = clean($("vkC").value);
+  if (!p || !c) return show("vkOut", `<div class="err">⚠ Enter both plaintext and ciphertext letters.</div>`);
+  if (p.length !== c.length) return show("vkOut", `<div class="err">⚠ Plaintext and ciphertext must have the same number of letters (${p.length} vs ${c.length}).</div>`);
+  const ks = [...p].map((ch, i) => N2L(L2N(c[i]) - L2N(ch))).join("");
+  let per = ks.length;
+  for (let n = 1; n < ks.length; n++) if ([...ks].every((ch, i) => ch === ks[i % n])) { per = n; break; }
+  show("vkOut", `<p>Key stream Kᵢ = (Cᵢ − Pᵢ) mod 26:</p><div class="result">${ks}</div>
+    <p>Repeating part (the key): <b class="result">${ks.slice(0, per)}</b>${per === ks.length ? " (no repetition seen; give more text to see the period)" : ""}</p>`);
+};
+
+</script>
+</body>
+</html>
